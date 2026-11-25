@@ -1,0 +1,61 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 40 38% 97%;
+    --foreground: 192 30% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 192 30% 11%;
+    --primary: 175 56% 23%;
+    --primary-foreground: 40 40% 98%;
+    --secondary: 40 28% 93%;
+    --secondary-foreground: 175 40% 18%;
+    --muted: 40 24% 94%;
+    --muted-foreground: 195 10% 40%;
+    --accent: 14 76% 57%;
+    --accent-foreground: 40 40% 98%;
+    --destructive: 0 68% 48%;
+    --destructive-foreground: 40 40% 98%;
+    --border: 40 16% 87%;
+    --input: 40 16% 87%;
+    --ring: 175 56% 23%;
+    --radius: 0.75rem;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Noto Sans TC', ui-sans-serif, system-ui, sans-serif;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: 'Noto Serif TC', ui-serif, Georgia, serif;
+  }
+}
+
+@keyframes heroDrift {
+  0% {
+    background-position: 0% 0%;
+  }
+  100% {
+    background-position: 240px 0%;
+  }
+}
+
+.hero-forest-stripes {
+  background-color: #153530;
+  background-image: repeating-linear-gradient(
+    90deg,
+    #112d28 0px,
+    #112d28 18px,
+    #1b463f 18px,
+    #1f5149 40px,
+    #143731 40px,
+    #102824 58px,
+    #235a51 58px,
+    #183f39 80px
+  );
+  background-size: 240px 100%;
+  animation: heroDrift 38s linear infinite;
+}
