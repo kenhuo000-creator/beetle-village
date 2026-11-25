@@ -1,9 +1,11 @@
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, CheckSquare, RotateCcw, Sparkles, Square } from 'lucide-react'
 
 const anchors = [
   { href: '#wd-cb', label: '野血與人工繁殖' },
   { href: '#generation', label: '累代怎麼算' },
+  { href: '#simulator', label: '累代模擬器' },
   { href: '#jp-tw', label: '日血與台血' },
   { href: '#exchange', label: '換血' },
   { href: '#cases', label: '兩個實例' },
@@ -19,7 +21,92 @@ const checklistItems = [
   '購買後自行保留交易與親代紀錄，方便未來交配繁殖或轉讓時交代來源。',
 ]
 
+const CHECKLIST_STORAGE_KEY = 'beetle_village_guide_checklist_v1'
+
+type ParentGen = 'WD' | 'CBF1' | 'CBF2' | 'CBF3'
+
+function simulatePairing(p1: ParentGen, p2: ParentGen, sameLine: boolean) {
+  if (p1 === 'WD' && p2 === 'WD') {
+    return {
+      result: 'WF1 / CBF1（第一代人工個體）',
+      badge: '基因多樣性最高',
+      tone: 'text-emerald-700 bg-emerald-50 border-emerald-200',
+      advice:
+        '雙親皆為野外採集個體，子代基因活力極佳，同時開始適應人工飼育環境，非常適合建立新血脈。',
+    }
+  }
+  if (p1 === 'WD' || p2 === 'WD') {
+    return {
+      result: 'CBF1（回交野血／換血第一代）',
+      badge: '成功導入野血新基因',
+      tone: 'text-emerald-700 bg-emerald-50 border-emerald-200',
+      advice:
+        '透過單方 WD 野血回交，可大幅降低近親衰退並拉回活力；但原本選育的極端體型或體色表現可能會較分散，下一代可再挑選。',
+    }
+  }
+  if (!sameLine) {
+    return {
+      result: 'CBF1（異血統換血子代）',
+      badge: '不同來源換血',
+      tone: 'text-primary bg-secondary border-primary/20',
+      advice:
+        '雙方皆為人工繁殖但來自不同無親緣系統，屬於標準換血操作。累代會重新計算為 CBF1，務必把兩邊親代血統名都記錄下來。',
+    }
+  }
+  const genNum = (g: ParentGen) => (g === 'CBF1' ? 1 : g === 'CBF2' ? 2 : 3)
+  const nextGen = Math.max(genNum(p1), genNum(p2)) + 1
+  if (nextGen >= 3) {
+    return {
+      result: `CBF${nextGen}（高累代近親）`,
+      badge: '建議留意近親衰退',
+      tone: 'text-accent bg-accent/10 border-accent/30',
+      advice:
+        '同系統連續累代已達第 3 代以上，性狀會更集中，但基因庫明顯變窄。請留意孵化率與畸形率，建議於下一代安排不同來源換血。',
+    }
+  }
+  return {
+    result: `CBF${nextGen}（同系統累代）`,
+    badge: '性狀穩定成長中',
+    tone: 'text-primary bg-secondary border-primary/20',
+    advice:
+      '同系統第 2 代能進一步固定親代的優良外型或色系表現，同時維持合理的基因活力；記得留存親代規格與配對日期。',
+  }
+}
+
 export default function GuidePage() {
+  const [checked, setChecked] = useState<boolean[]>(() => {
+    try {
+      const raw = localStorage.getItem(CHECKLIST_STORAGE_KEY)
+      if (raw) {
+        const parsed = JSON.parse(raw)
+        if (Array.isArray(parsed) && parsed.length === checklistItems.length) {
+          return parsed
+        }
+      }
+    } catch {
+      // ignore storage read error
+    }
+    return checklistItems.map(() => false)
+  })
+
+  const [parentA, setParentA] = useState<ParentGen>('WD')
+  const [parentB, setParentB] = useState<ParentGen>('CBF2')
+  const [sameLine, setSameLine] = useState<boolean>(false)
+
+  useEffect(() => {
+    localStorage.setItem(CHECKLIST_STORAGE_KEY, JSON.stringify(checked))
+  }, [checked])
+
+  const completedCount = checked.filter(Boolean).length
+  const simResult = useMemo(
+    () => simulatePairing(parentA, parentB, sameLine),
+    [parentA, parentB, sameLine]
+  )
+
+  const toggleCheck = (idx: number) => {
+    setChecked((prev) => prev.map((v, i) => (i === idx ? !v : v)))
+  }
+
   return (
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:py-16">
       <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">
@@ -101,6 +188,79 @@ export default function GuidePage() {
           <p className="leading-relaxed text-muted-foreground">
             累代數字越高，代表這個系統經過越多代人工挑選，表現出來的體型、色系或性狀會越來越穩定；但同時基因庫也會越來越窄。如果同一系統連續近親交配多代，就可能出現「近親衰退」，常見徵兆包含孵化率下降、羽化畸形增加、體型變小或活力偏弱。
           </p>
+
+          {/* Interactive Generation & Outcross Simulator */}
+          <div
+            id="simulator"
+            className="scroll-mt-24 rounded-2xl border border-primary/25 bg-card p-6 shadow-sm"
+          >
+            <div className="flex items-center gap-2 text-primary">
+              <Sparkles className="h-4 w-4" />
+              <h3 className="font-serif text-lg font-bold">互動工具：累代與換血模擬器</h3>
+            </div>
+            <p className="mt-1.5 text-sm text-muted-foreground">
+              選擇公蟲與母蟲的代號，以及是否屬於同一血統近親，立即預估子代標示與飼育建議。
+            </p>
+
+            <div className="mt-5 grid gap-4 sm:grid-cols-3">
+              <div>
+                <label className="block text-xs font-medium text-muted-foreground">
+                  父本（♂）代號
+                </label>
+                <select
+                  value={parentA}
+                  onChange={(e) => setParentA(e.target.value as ParentGen)}
+                  className="mt-1.5 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
+                >
+                  <option value="WD">WD（野血）</option>
+                  <option value="CBF1">CBF1</option>
+                  <option value="CBF2">CBF2</option>
+                  <option value="CBF3">CBF3</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-muted-foreground">
+                  母本（♀）代號
+                </label>
+                <select
+                  value={parentB}
+                  onChange={(e) => setParentB(e.target.value as ParentGen)}
+                  className="mt-1.5 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
+                >
+                  <option value="WD">WD（野血）</option>
+                  <option value="CBF1">CBF1</option>
+                  <option value="CBF2">CBF2</option>
+                  <option value="CBF3">CBF3</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-muted-foreground">
+                  血緣關係
+                </label>
+                <select
+                  value={sameLine ? 'same' : 'diff'}
+                  onChange={(e) => setSameLine(e.target.value === 'same')}
+                  disabled={parentA === 'WD' || parentB === 'WD'}
+                  className="mt-1.5 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm disabled:opacity-50"
+                >
+                  <option value="diff">不同來源（換血）</option>
+                  <option value="same">同系統近親累代</option>
+                </select>
+              </div>
+            </div>
+
+            <div className={`mt-5 rounded-xl border p-4 ${simResult.tone}`}>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="font-serif text-lg font-bold">{simResult.result}</p>
+                <span className="rounded-full bg-white/80 px-2.5 py-0.5 text-xs font-semibold">
+                  {simResult.badge}
+                </span>
+              </div>
+              <p className="mt-2 text-sm leading-relaxed text-foreground/85">
+                {simResult.advice}
+              </p>
+            </div>
+          </div>
         </section>
 
         {/* 03 */}
@@ -183,22 +343,69 @@ export default function GuidePage() {
           </div>
         </section>
 
-        {/* 06 */}
+        {/* 06 Interactive Checklist */}
         <section id="checklist" className="scroll-mt-24 space-y-4">
-          <div className="flex items-baseline gap-3">
-            <span className="font-serif text-sm font-semibold text-accent">06</span>
-            <h2 className="font-serif text-2xl font-bold">新手買蟲前的檢查清單</h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-baseline gap-3">
+              <span className="font-serif text-sm font-semibold text-accent">06</span>
+              <h2 className="font-serif text-2xl font-bold">新手買蟲前的檢查清單</h2>
+            </div>
+            <div className="flex items-center gap-3">
+              <span className="text-xs font-medium text-primary">
+                已完成 {completedCount} / {checklistItems.length} 項
+              </span>
+              {completedCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setChecked(checklistItems.map(() => false))}
+                  className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  重設
+                </button>
+              )}
+            </div>
           </div>
-          <ul className="space-y-3 rounded-xl border border-border bg-card p-6">
-            {checklistItems.map((item, idx) => (
-              <li key={idx} className="flex items-start gap-3 text-sm leading-relaxed text-foreground">
-                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-semibold text-primary">
-                  {idx + 1}
-                </span>
-                <span>{item}</span>
-              </li>
-            ))}
+
+          <div className="h-2 w-full overflow-hidden rounded-full bg-secondary">
+            <div
+              className="h-full rounded-full bg-primary transition-all duration-300"
+              style={{ width: `${(completedCount / checklistItems.length) * 100}%` }}
+            />
+          </div>
+
+          <ul className="space-y-2.5 rounded-xl border border-border bg-card p-5">
+            {checklistItems.map((item, idx) => {
+              const isDone = checked[idx]
+              return (
+                <li key={idx}>
+                  <button
+                    type="button"
+                    onClick={() => toggleCheck(idx)}
+                    className={`flex w-full items-start gap-3 rounded-lg p-2.5 text-left text-sm leading-relaxed transition ${
+                      isDone
+                        ? 'bg-secondary/60 text-muted-foreground line-through'
+                        : 'text-foreground hover:bg-secondary/40'
+                    }`}
+                  >
+                    {isDone ? (
+                      <CheckSquare className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+                    ) : (
+                      <Square className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" />
+                    )}
+                    <span>{item}</span>
+                  </button>
+                </li>
+              )
+            })}
           </ul>
+
+          {completedCount === checklistItems.length && (
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-800">
+              6 項檢查全部完成！買蟲後記得前往「飼育紀錄」把親代與血統資料建檔保存。
+            </div>
+          )}
+
           <p className="text-xs text-muted-foreground">
             ※ 血統名稱與累代標示依各飼育者習慣略有差異，實際交配與交易請以雙方確認的親代紀錄為準。
           </p>
@@ -209,19 +416,27 @@ export default function GuidePage() {
       <div className="mt-14 flex flex-col gap-4 rounded-2xl bg-primary p-8 text-primary-foreground sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="font-serif text-2xl font-bold">
-            看完這頁，用八題測驗確認自己記住了多少。
+            看完這頁，用互動測驗確認自己記住了多少。
           </h2>
           <p className="mt-1.5 text-sm text-primary-foreground/80">
-            每題作答後立即顯示解析，幫你把 WD、CBF1 與換血觀念一次弄熟。
+            每題作答後立即顯示解析，也能把買回來的蟲記錄到飼育紀錄本。
           </p>
         </div>
-        <Link
-          to="/quiz"
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-accent px-5 py-3 text-sm font-medium text-accent-foreground transition hover:bg-accent/90"
-        >
-          開始測驗
-          <ArrowRight className="h-4 w-4" />
-        </Link>
+        <div className="flex flex-wrap gap-2.5">
+          <Link
+            to="/records"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-white/15 px-5 py-3 text-sm font-medium text-primary-foreground transition hover:bg-white/25"
+          >
+            前往飼育紀錄
+          </Link>
+          <Link
+            to="/quiz"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-accent px-5 py-3 text-sm font-medium text-accent-foreground transition hover:bg-accent/90"
+          >
+            開始測驗
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
       </div>
     </div>
   )
