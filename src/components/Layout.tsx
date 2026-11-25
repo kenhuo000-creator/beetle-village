@@ -5,6 +5,7 @@ import { Menu, X } from 'lucide-react'
 const navItems = [
   { to: '/guide', label: '血統指南' },
   { to: '/business', label: '養蟲變現' },
+  { to: '/records', label: '飼育紀錄' },
   { to: '/quiz', label: '互動測驗' },
 ]
 

@@ -5,6 +5,7 @@ import HomePage from './pages/HomePage'
 import GuidePage from './pages/GuidePage'
 import BusinessPage from './pages/BusinessPage'
 import QuizPage from './pages/QuizPage'
+import RecordsPage from './pages/RecordsPage'
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation()
@@ -32,6 +33,7 @@ export default function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/guide" element={<GuidePage />} />
           <Route path="/business" element={<BusinessPage />} />
+          <Route path="/records" element={<RecordsPage />} />
           <Route path="/quiz" element={<QuizPage />} />
         </Route>
       </Routes>

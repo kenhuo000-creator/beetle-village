@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, Search, Tag, Thermometer } from 'lucide-react'
+import { ArrowRight, ClipboardList, Search, Tag, Thermometer } from 'lucide-react'
 
 const startCards = [
   {
@@ -90,6 +90,13 @@ export default function HomePage() {
               >
                 看血統指南
                 <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                to="/records"
+                className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-5 py-3 text-sm font-medium text-foreground transition hover:border-primary hover:text-primary"
+              >
+                <ClipboardList className="h-4 w-4" />
+                飼育紀錄本
               </Link>
             </div>
           </div>
