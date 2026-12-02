@@ -325,10 +325,23 @@ export default function GuidePage() {
             <span className="font-serif text-sm font-semibold text-accent">05</span>
             <h2 className="font-serif text-2xl font-bold">兩個實例：顏色與體型</h2>
           </div>
-          <div className="grid gap-6 md:grid-cols-2">
+          <div className="grid gap-6 md:grid-cols-2 items-start">
             <article className="rounded-xl border border-border bg-card p-6">
               <span className="text-xs font-medium text-accent">Phalacrognathus muelleri</span>
               <h3 className="mt-1 font-serif text-xl font-bold">彩虹鍬形蟲：體色的變化</h3>
+              <figure className="mt-4">
+                <div className="overflow-hidden rounded-lg border border-border/70 bg-secondary/30">
+                  <img
+                    src="/images/rainbow-stag-colors.jpg"
+                    alt="四隻不同金屬體色表現的彩虹鍬形蟲（從紅綠光澤到深色暗紫）"
+                    className="block h-auto w-full"
+                    loading="lazy"
+                  />
+                </div>
+                <figcaption className="mt-2 text-xs text-muted-foreground">
+                  同種彩虹鍬形蟲在不同選育色系與光線角度下的金屬光澤差異。
+                </figcaption>
+              </figure>
               <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
                 原產於澳洲的彩虹鍬形蟲，以迷人的金屬光澤著稱。人工累代常會針對體色進行選育，從標準綠、藍綠、藍紫一路到接近黑色的暗色系都有。選購時除了看血統紀錄，也要注意不同光線與拍攝角度會大幅影響視覺色澤。
               </p>
