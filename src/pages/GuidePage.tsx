@@ -349,6 +349,39 @@ export default function GuidePage() {
             <article className="rounded-xl border border-border bg-card p-6">
               <span className="text-xs font-medium text-accent">Dorcus titanus yasuokai</span>
               <h3 className="mt-1 font-serif text-xl font-bold">蘇門答臘亞齊巨扁：「極太」在講什麼</h3>
+              <figure className="mt-4">
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <div className="overflow-hidden rounded-lg border border-border/70 bg-secondary/30">
+                      <img
+                        src="/images/aceh-standard.jpg"
+                        alt="一般比例的蘇門答臘亞齊巨扁，大顎修長"
+                        className="block h-auto w-full"
+                        loading="lazy"
+                      />
+                    </div>
+                    <p className="mt-1.5 text-center text-xs font-medium text-muted-foreground">
+                      一般體型比例
+                    </p>
+                  </div>
+                  <div>
+                    <div className="overflow-hidden rounded-lg border border-border/70 bg-secondary/30">
+                      <img
+                        src="/images/aceh-gokubuto.jpg"
+                        alt="極太血統蘇門答臘亞齊巨扁，大顎粗壯且頭胸幅寬厚"
+                        className="block h-auto w-full"
+                        loading="lazy"
+                      />
+                    </div>
+                    <p className="mt-1.5 text-center text-xs font-medium text-primary">
+                      極太血統（寬厚粗大顎）
+                    </p>
+                  </div>
+                </div>
+                <figcaption className="mt-2 text-xs text-muted-foreground">
+                  左為一般比例個體、右為極太選育個體，可明顯看出頭胸幅與大顎厚度的差異。
+                </figcaption>
+              </figure>
               <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
                 「極太」源自日文飼育用語，指的是體幅寬厚、大顎粗壯、整體比例厚實的體型表現，而不是單純體長比較長。實務上「極太」會與「齒型」（大顎內齒排列與形狀）分開看，兩者共同影響觀賞價值與選育方向。
               </p>
